@@ -21,6 +21,7 @@ import {
 } from "../../lib/api";
 import { useDarkMode } from "../../lib/useDarkMode";
 import { canViewScreenshots } from "../../lib/permissions";
+import { getNonWorkHoursWarning, nonWorkWarningCopy } from "../../lib/non-work-warning";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
@@ -883,6 +884,11 @@ function DailyPerformanceOverview({
     day: "numeric",
   });
 
+  const nonWorkWarning = loading ? null : getNonWorkHoursWarning(metrics);
+  const nonWorkCopy = nonWorkWarning
+    ? nonWorkWarningCopy(nonWorkWarning, formatSecondsToReadableTimeFormat(nonWorkWarning.trackedSeconds))
+    : null;
+
   return (
     <div className="mx-6 mb-4 border border-gray-200 rounded-xl overflow-hidden bg-white">
       <button
@@ -913,6 +919,11 @@ function DailyPerformanceOverview({
               LIVE
             </span>
           )}
+          {nonWorkWarning && (
+            <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+              NON-WORK WARNING
+            </span>
+          )}
         </div>
         <svg
           className={`w-4 h-4 text-gray-400 transition-transform ${expanded ? "" : "rotate-180"}`}
@@ -924,6 +935,30 @@ function DailyPerformanceOverview({
           <path d="M18 15l-6-6-6 6" />
         </svg>
       </button>
+
+      {expanded && nonWorkCopy && (
+        // Full-day non-work warning (PRODUCT-18162); copy lives in lib/non-work-warning.ts.
+        <div
+          role="status"
+          className="flex items-start gap-2 border-t border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-800"
+        >
+          <svg
+            className="w-4 h-4 mt-0.5 shrink-0 text-amber-500"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>
+            <span className="font-semibold">{nonWorkCopy.headline}</span> {nonWorkCopy.detail}
+          </span>
+        </div>
+      )}
 
       {expanded && (
         <div className="grid grid-cols-6 border-t border-gray-100">
