@@ -1149,7 +1149,7 @@ function InviteNewUserModal({ accessToken, onClose }: { accessToken: string | nu
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [success, setSuccess] = useState<{ email: string; emailSent: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -1175,7 +1175,7 @@ function InviteNewUserModal({ accessToken, onClose }: { accessToken: string | nu
       if (!res.ok) {
         throw new Error(json.error ?? `Server returned ${res.status}`);
       }
-      setSuccess(email.trim());
+      setSuccess({ email: email.trim(), emailSent: json.data?.emailSent === true });
       setEmail("");
       setFirstName("");
       setLastName("");
@@ -1209,11 +1209,20 @@ function InviteNewUserModal({ accessToken, onClose }: { accessToken: string | nu
             </div>
           )}
 
-          {success && (
+          {success?.emailSent && (
             <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2">
               <svg className="w-3.5 h-3.5 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 6 9 17l-5-5" /></svg>
               <p className="text-xs text-emerald-700">
-                Account created and invite sent to <span className="font-semibold">{success}</span>. They can log in with password <span className="font-mono font-semibold">#Wing@1234</span>.
+                Account created and invite sent to <span className="font-semibold">{success.email}</span>. They can log in with password <span className="font-mono font-semibold">#Wing@1234</span>.
+              </p>
+            </div>
+          )}
+
+          {success && !success.emailSent && (
+            <div role="alert" className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
+              <svg className="w-3.5 h-3.5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+              <p className="text-xs text-amber-700">
+                Account created for <span className="font-semibold">{success.email}</span>, but the invite email did not send. Tell them yourself: log in with this email and password <span className="font-mono font-semibold">#Wing@1234</span>.
               </p>
             </div>
           )}
