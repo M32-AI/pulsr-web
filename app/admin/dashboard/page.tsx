@@ -21,7 +21,7 @@ import {
 } from "../../lib/api";
 import { useDarkMode } from "../../lib/useDarkMode";
 import { canViewScreenshots } from "../../lib/permissions";
-import { getNonWorkHoursWarning, nonWorkWarningCopy } from "../../lib/non-work-warning";
+import { getNonWorkHoursWarning, nonWorkWarningCopy } from "@/app/lib/non-work-warning";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
